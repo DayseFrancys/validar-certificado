@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validação de Certificado</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; }
+    .status-icon { font-size: 50px; color: #34a853; margin-bottom: 10px; }
+    h2 { color: #202124; margin-bottom: 10px; }
+    p { color: #5f6368; font-size: 15px; margin: 8px 0; }
+    .code-box { background: #e8f0fe; color: #1a73e8; padding: 8px 16px; border-radius: 6px; font-weight: bold; font-family: monospace; font-size: 16px; display: inline-block; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="status-icon">✅</div>
+    <h2>Certificado Válido</h2>
+    <p>Este documento foi emitido e autenticado oficialmente pelo nosso sistema.</p>
+    <div id="codigoContainer" style="display:none;">
+      <p style="margin-top: 20px; font-size: 13px; color: #80868b;">CÓDIGO DE AUTENTICIDADE:</p>
+      <div class="code-box" id="codigoVal"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const codigo = params.get('codigo');
+    if (codigo) {
+      document.getElementById('codigoVal').innerText = codigo;
+      document.getElementById('codigoContainer').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
