@@ -7,30 +7,70 @@
   <style>
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
     .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; }
-    .status-icon { font-size: 50px; color: #34a853; margin-bottom: 10px; }
+    .status-icon { font-size: 50px; margin-bottom: 10px; }
     h2 { color: #202124; margin-bottom: 10px; }
-    p { color: #5f6368; font-size: 15px; margin: 8px 0; }
+    p { color: #5f6368; font-size: 15px; margin: 8px 0; line-height: 1.5; }
     .code-box { background: #e8f0fe; color: #1a73e8; padding: 8px 16px; border-radius: 6px; font-weight: bold; font-family: monospace; font-size: 16px; display: inline-block; margin-top: 10px; }
+    .error-box { background: #fce8e6; color: #c5221f; }
+    .loader { border: 4px solid #f3f3f3; border-top: 4px solid #1a73e8; border-radius: 50%; width: 36px; height: 36px; animation: spin 1s linear infinite; margin: 20px auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="status-icon">✅</div>
-    <h2>Certificado Válido</h2>
-    <p>Este documento foi emitido e autenticado oficialmente pelo nosso sistema.</p>
-    <div id="codigoContainer" style="display:none;">
-      <p style="margin-top: 20px; font-size: 13px; color: #80868b;">CÓDIGO DE AUTENTICIDADE:</p>
-      <div class="code-box" id="codigoVal"></div>
-    </div>
+  <div class="card" id="card">
+    <div class="loader"></div>
+    <p>Consultando base de dados oficial...</p>
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const codigo = params.get('codigo');
-    if (codigo) {
-      document.getElementById('codigoVal').innerText = codigo;
-      document.getElementById('codigoContainer').style.display = 'block';
+    // Cole aqui o link CSV gerado no Passo 1 entre as aspas
+    const URL_CSV_PLANILHA = 'COLE_SEU_LINK_CSV_AQUI';
+
+    async function validarCodigo() {
+      const params = new URLSearchParams(window.location.search);
+      const codigoBusca = params.get('codigo');
+      const card = document.getElementById('card');
+
+      if (!codigoBusca) {
+        card.innerHTML = `
+          <div class="status-icon">⚠️</div>
+          <h2>Código ausente</h2>
+          <p>Nenhum código de validação foi fornecido na URL.</p>
+        `;
+        return;
+      }
+
+      try {
+        const response = await fetch(URL_CSV_PLANILHA);
+        const csvText = await response.text();
+        const codigoLimpo = codigoBusca.trim().toUpperCase();
+
+        if (csvText.toUpperCase().includes(codigoLimpo)) {
+          card.innerHTML = `
+            <div class="status-icon">✅</div>
+            <h2>Certificado Válido</h2>
+            <p>Este documento foi emitido e autenticado oficialmente pelo nosso sistema.</p>
+            <div style="margin-top: 20px; font-size: 13px; color: #80868b;">CÓDIGO DE AUTENTICIDADE:</div>
+            <div class="code-box">${codigoLimpo}</div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="status-icon">❌</div>
+            <h2>Certificado Inválido</h2>
+            <p>O código informado não foi encontrado em nossa base de registros oficiais.</p>
+            <div class="code-box error-box">${codigoLimpo}</div>
+          `;
+        }
+      } catch (erro) {
+        card.innerHTML = `
+          <div class="status-icon">⚠️</div>
+          <h2>Erro na Consulta</h2>
+          <p>Não foi possível conectar à base de validação no momento.</p>
+        `;
+      }
     }
+
+    validarCodigo();
   </script>
 </body>
 </html>
